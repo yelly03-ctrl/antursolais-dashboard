@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/daily-todo",
       "schedule": "0 21 * * *"
+    },
+    {
+      "path": "/api/cron/sourcing",
+      "schedule": "30 19 * * *"
     }
   ]
 }
