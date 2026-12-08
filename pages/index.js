@@ -26,9 +26,9 @@ export default function Dashboard() {
       });
   }, []);
 
-  // â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-  // ë‚ ì§œÂ·ìˆ«ìž í—¬í¼
-  // â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // 날짜·숫자 헬퍼
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   const today = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -62,7 +62,7 @@ export default function Dashboard() {
   };
 
   const fmtMM = (num) => {
-    // ë°±ë§Œì› ë‹¨ìœ„
+    // 백만원 단위
     const v = num / 1000000;
     if (Math.abs(v) >= 1000) return (v / 1000).toFixed(1) + "B";
     if (Math.abs(v) >= 100) return Math.round(v).toString();
@@ -70,27 +70,27 @@ export default function Dashboard() {
     return v.toFixed(1);
   };
 
-  // í•  ì¼ DBëŠ” "ðŸ”´ ê¸´ê¸‰", ì§„í–‰ ì—…ë¬´ DBëŠ” "ðŸ”´ ì¦‰ì‹œ"
+  // 할 일 DB는 "🔴 긴급", 진행 업무 DB는 "🔴 즉시"
   const priorityRank = {
-    "ðŸ”´ ì¦‰ì‹œ": 1,
-    "ðŸ”´ ê¸´ê¸‰": 1,
-    "ðŸŸ  ì´ë²ˆì£¼": 2,
-    "ðŸŸ¡ ì´ë²ˆë‹¬": 3,
-    "ðŸŸ¡ ë†’ìŒ": 2,
-    "ðŸŸ¢ ì¤‘ê°„": 3,
-    "ðŸ”µ ë‚®ìŒ": 4,
-    "âšª ì¶”ì ": 4,
+    "🔴 즉시": 1,
+    "🔴 긴급": 1,
+    "🟠 이번주": 2,
+    "🟡 이번달": 3,
+    "🟡 높음": 2,
+    "🟢 중간": 3,
+    "🔵 낮음": 4,
+    "⚪ 추적": 4,
   };
 
-  // â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-  // í•µì‹¬ ë°ì´í„° ê°€ê³µ
-  // â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // 핵심 데이터 가공
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  // ì˜¤ëŠ˜ì˜ ê²°ì • â€” ðŸ”´ ì¦‰ì‹œ + ê°€ìž¥ ê°€ê¹Œìš´ ë§ˆê° 1ê±´
+  // 오늘의 결정 — 🔴 즉시 + 가장 가까운 마감 1건
   const heroDecision = useMemo(() => {
     if (projects.length === 0) return null;
-    const urgent = projects.filter((p) => priorityRank[p.priority] === 1 && p.status !== "ì™„ë£Œ");
-    const pool = urgent.length > 0 ? urgent : projects.filter((p) => p.status !== "ì™„ë£Œ");
+    const urgent = projects.filter((p) => priorityRank[p.priority] === 1 && p.status !== "완료");
+    const pool = urgent.length > 0 ? urgent : projects.filter((p) => p.status !== "완료");
     return [...pool].sort((a, b) => {
       const da = a.deadline ? calcDDay(a.deadline) : 999;
       const db = b.deadline ? calcDDay(b.deadline) : 999;
@@ -98,11 +98,11 @@ export default function Dashboard() {
     })[0];
   }, [projects]);
 
-  // 3ê°œ ì•Œë¦¼
+  // 3개 알림
   const alerts = useMemo(() => {
     const heroId = heroDecision?.id;
     return projects
-      .filter((p) => p.id !== heroId && p.status !== "ì™„ë£Œ" && p.deadline)
+      .filter((p) => p.id !== heroId && p.status !== "완료" && p.deadline)
       .sort((a, b) => {
         const ra = priorityRank[a.priority] || 5;
         const rb = priorityRank[b.priority] || 5;
@@ -112,7 +112,7 @@ export default function Dashboard() {
       .slice(0, 3);
   }, [projects, heroDecision]);
 
-  // KPI â€” ì´ë²ˆ ì£¼
+  // KPI — 이번 주
   const weekStart = useMemo(() => {
     const d = new Date(today);
     d.setDate(d.getDate() - d.getDay());
@@ -133,22 +133,22 @@ export default function Dashboard() {
   }, [payments, weekStart, weekEnd]);
 
   const weeklyInflow = thisWeekPayments
-    .filter((p) => p.type === "ìž…ê¸ˆ")
+    .filter((p) => p.type === "입금")
     .reduce((s, p) => s + (p.amount || 0), 0);
   const weeklyOutflow = thisWeekPayments
-    .filter((p) => p.type === "ì¶œê¸ˆ")
+    .filter((p) => p.type === "출금")
     .reduce((s, p) => s + (p.amount || 0), 0);
 
   const activeProjectsCount = projects.filter(
-    (p) => p.status === "ì§„í–‰ ì¤‘" || p.status === "ê²€í†  ì¤‘"
+    (p) => p.status === "진행 중" || p.status === "검토 중"
   ).length;
 
-  const todayTaskCount = (todayData.tasks || []).filter((t) => t.status !== "ì™„ë£Œ").length;
+  const todayTaskCount = (todayData.tasks || []).filter((t) => t.status !== "완료").length;
 
-  // í”„ë¡œì íŠ¸ ì¹´ë“œ 6ê°œ
+  // 프로젝트 카드 6개
   const topProjects = useMemo(() => {
     return [...projects]
-      .filter((p) => p.status !== "ì™„ë£Œ")
+      .filter((p) => p.status !== "완료")
       .sort((a, b) => {
         const ra = priorityRank[a.priority] || 5;
         const rb = priorityRank[b.priority] || 5;
@@ -160,7 +160,7 @@ export default function Dashboard() {
       .slice(0, 6);
   }, [projects]);
 
-  // CFOR 12ì£¼
+  // CFOR 12주
   const cforWeeks = useMemo(() => {
     const result = [];
     for (let i = 0; i < 12; i++) {
@@ -173,8 +173,8 @@ export default function Dashboard() {
         const d = new Date(p.date);
         return d >= wStart && d <= wEnd;
       });
-      const inflow = wp.filter((p) => p.type === "ìž…ê¸ˆ").reduce((s, p) => s + (p.amount || 0), 0);
-      const outflow = wp.filter((p) => p.type === "ì¶œê¸ˆ").reduce((s, p) => s + (p.amount || 0), 0);
+      const inflow = wp.filter((p) => p.type === "입금").reduce((s, p) => s + (p.amount || 0), 0);
+      const outflow = wp.filter((p) => p.type === "출금").reduce((s, p) => s + (p.amount || 0), 0);
       const net = inflow - outflow;
       result.push({
         weekNum: getISOWeek(wStart),
@@ -192,56 +192,56 @@ export default function Dashboard() {
 
   const cfor12wTotal = cforWeeks.reduce((s, w) => s + w.netMM, 0);
 
-  // ì˜¤ëŠ˜ì˜ ìž‘ì€ í•  ì¼ (ðŸ”´ ê¸´ê¸‰ë§Œ)
+  // 오늘의 작은 할 일 (🔴 긴급만)
   const todayQuickTasks = useMemo(() => {
     return (todayData.tasks || [])
       .filter((t) => priorityRank[t.priority] === 1)
       .slice(0, 5);
   }, [todayData.tasks]);
 
-  // ìƒíƒœ í´ëž˜ìŠ¤Â·ë¼ë²¨
+  // 상태 클래스·라벨
   const statusClass = (s) => {
-    if (s === "ì§„í–‰ ì¤‘") return "status-active";
-    if (s === "ê²€í†  ì¤‘") return "status-active";
-    if (s === "ëŒ€ê¸° ì¤‘") return "status-wait";
-    if (s === "ë³´ë¥˜") return "status-risk";
+    if (s === "진행 중") return "status-active";
+    if (s === "검토 중") return "status-active";
+    if (s === "대기 중") return "status-wait";
+    if (s === "보류") return "status-risk";
     return "status-wait";
   };
   const statusLabel = (s) => {
-    if (s === "ì§„í–‰ ì¤‘") return "ACTIVE";
-    if (s === "ê²€í†  ì¤‘") return "REVIEW";
-    if (s === "ëŒ€ê¸° ì¤‘") return "WAIT";
-    if (s === "ë³´ë¥˜") return "RISK";
-    if (s === "ì™„ë£Œ") return "DONE";
-    return "â€”";
+    if (s === "진행 중") return "ACTIVE";
+    if (s === "검토 중") return "REVIEW";
+    if (s === "대기 중") return "WAIT";
+    if (s === "보류") return "RISK";
+    if (s === "완료") return "DONE";
+    return "—";
   };
   const projectProgress = (p) => {
-    if (p.status === "ì™„ë£Œ") return 100;
-    if (p.status === "ë³´ë¥˜") return 30;
-    if (p.status === "ëŒ€ê¸° ì¤‘") return 25;
-    if (p.status === "ê²€í†  ì¤‘") return 60;
-    if (p.status === "ì§„í–‰ ì¤‘") return 75;
+    if (p.status === "완료") return 100;
+    if (p.status === "보류") return 30;
+    if (p.status === "대기 중") return 25;
+    if (p.status === "검토 중") return 60;
+    if (p.status === "진행 중") return 75;
     return 50;
   };
   const progressBg = (p) => {
-    if (p.status === "ë³´ë¥˜") return "#9E3F2D";
-    if (p.status === "ëŒ€ê¸° ì¤‘") return "#8C6A24";
+    if (p.status === "보류") return "#9E3F2D";
+    if (p.status === "대기 중") return "#8C6A24";
     return "#1E4A38";
   };
 
   const tagForPriority = (priority) => {
-    if (priorityRank[priority] === 1) return { cls: "urgent", label: "ê¸´ê¸‰" };
-    if (priorityRank[priority] === 2) return { cls: "review", label: "ê²€í† " };
-    return { cls: "decide", label: "ê²°ì •" };
+    if (priorityRank[priority] === 1) return { cls: "urgent", label: "긴급" };
+    if (priorityRank[priority] === 2) return { cls: "review", label: "검토" };
+    return { cls: "decide", label: "결정" };
   };
 
-  // â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-  // ë Œë”
-  // â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // 렌더
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   return (
     <>
       <Head>
-        <title>An TÃºr Solais â€” CEO Console</title>
+        <title>An Túr Solais — CEO Console</title>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -919,13 +919,17 @@ export default function Dashboard() {
       `}</style>
 
       <div className="container">
-        {/* â”â”â” MASTHEAD â”â”â” */}
+        {/* ━━━ MASTHEAD ━━━ */}
         <header className="masthead">
           <div className="masthead-left">
-            <div className="wordmark">An TÃºr Solais</div>
-            <div className="wordmark-sub">CEO Console Â· ê¹€ë¯¼ìž¬</div>
+            <div className="wordmark">An Túr Solais</div>
+            <div className="wordmark-sub">CEO Console · 김민재</div>
           </div>
           <div className="masthead-right">
+            <div className="meta-item">
+              <span className="meta-label">Tools</span>
+              <a className="meta-value" href="/sourcing" style={{ color: "inherit" }}>소싱 발굴 →</a>
+            </div>
             <div className="meta-item">
               <span className="meta-label">Date</span>
               <span className="meta-value">{dateLabel}</span>
@@ -941,23 +945,23 @@ export default function Dashboard() {
           </div>
         </header>
 
-        {loading && <div className="loading-state">ë…¸ì…˜ ë°ì´í„° ë¶ˆëŸ¬ì˜¤ëŠ” ì¤‘â€¦</div>}
-        {error && <div className="error-state">âš  ë°ì´í„° ì˜¤ë¥˜: {error}</div>}
+        {loading && <div className="loading-state">노션 데이터 불러오는 중…</div>}
+        {error && <div className="error-state">⚠ 데이터 오류: {error}</div>}
 
         {!loading && !error && (
           <>
-            {/* â”â”â” HERO: TODAY'S DECISION â”â”â” */}
+            {/* ━━━ HERO: TODAY'S DECISION ━━━ */}
             {heroDecision && (
               <section className="hero">
                 <div className="hero-primary">
                   <div className="hero-badge">Today's One Decision</div>
                   <h1 className="hero-title">{heroDecision.title}</h1>
                   <p className="hero-desc">
-                    {heroDecision.nextAction || heroDecision.progress || "ë‹¤ìŒ ì•¡ì…˜ì„ ë…¸ì…˜ ì§„í–‰ ì—…ë¬´ DBì— ì ì–´ì£¼ì„¸ìš”."}
+                    {heroDecision.nextAction || heroDecision.progress || "다음 액션을 노션 진행 업무 DB에 적어주세요."}
                   </p>
                   <div className="hero-countdown">
                     <span className="countdown-big">
-                      {heroDecision.deadline ? Math.abs(calcDDay(heroDecision.deadline)) : "â€”"}
+                      {heroDecision.deadline ? Math.abs(calcDDay(heroDecision.deadline)) : "—"}
                     </span>
                     <span className="countdown-unit">
                       {heroDecision.deadline
@@ -975,11 +979,11 @@ export default function Dashboard() {
                   <div className="hero-actions">
                     {heroDecision.url && (
                       <a className="btn" href={heroDecision.url} target="_blank" rel="noreferrer">
-                        ë…¸ì…˜ì—ì„œ ì—´ê¸°
+                        노션에서 열기
                       </a>
                     )}
                     <button className="btn ghost" onClick={() => window.location.reload()}>
-                      ìƒˆë¡œê³ ì¹¨
+                      새로고침
                     </button>
                   </div>
                 </div>
@@ -987,7 +991,7 @@ export default function Dashboard() {
                 <div className="hero-secondary">
                   {alerts.length === 0 ? (
                     <div style={{ color: "var(--ink-mute)", fontStyle: "italic", fontFamily: "var(--serif)", fontSize: 13 }}>
-                      D-7 ì´ë‚´ ë‹¤ë¥¸ ì•ˆê±´ ì—†ìŒ
+                      D-7 이내 다른 안건 없음
                     </div>
                   ) : (
                     alerts.map((a, i) => {
@@ -1003,8 +1007,8 @@ export default function Dashboard() {
                             </div>
                             <div className="alert-sub">
                               {a.nextAction
-                                ? `${a.nextAction} Â· D${dd >= 0 ? "-" : "+"}${Math.abs(dd)}`
-                                : `D${dd >= 0 ? "-" : "+"}${Math.abs(dd)} Â· ${a.category || ""}`}
+                                ? `${a.nextAction} · D${dd >= 0 ? "-" : "+"}${Math.abs(dd)}`
+                                : `D${dd >= 0 ? "-" : "+"}${Math.abs(dd)} · ${a.category || ""}`}
                             </div>
                           </div>
                         </div>
@@ -1015,11 +1019,11 @@ export default function Dashboard() {
               </section>
             )}
 
-            {/* â”â”â” KPI â”â”â” */}
+            {/* ━━━ KPI ━━━ */}
             <div className="section-rule">
               <span className="section-rule-num">I.</span>
               <span className="section-rule-title">
-                ì´ë²ˆ ì£¼ <em>í•µì‹¬ ì§€í‘œ</em>
+                이번 주 <em>핵심 지표</em>
               </span>
               <span className="section-rule-line"></span>
               <span className="section-rule-meta">W{currentWeek}</span>
@@ -1029,76 +1033,76 @@ export default function Dashboard() {
               <div className="kpi">
                 <div>
                   <div className="kpi-label">
-                    ì´ë²ˆ ì£¼ ìž…ê¸ˆ <span className="kpi-period">W{currentWeek}</span>
+                    이번 주 입금 <span className="kpi-period">W{currentWeek}</span>
                   </div>
                   <div className="kpi-value">
                     {fmtMM(weeklyInflow)}
-                    <span className="kpi-value-unit">ë°±ë§Œì›</span>
+                    <span className="kpi-value-unit">백만원</span>
                   </div>
                 </div>
                 <div className="kpi-context">
-                  {thisWeekPayments.filter((p) => p.type === "ìž…ê¸ˆ").length}ê±´ ì˜ˆì •Â·ì‹¤ìˆ˜ë ¹
+                  {thisWeekPayments.filter((p) => p.type === "입금").length}건 예정·실수령
                 </div>
               </div>
 
               <div className="kpi">
                 <div>
                   <div className="kpi-label">
-                    ì´ë²ˆ ì£¼ ì¶œê¸ˆ <span className="kpi-period">W{currentWeek}</span>
+                    이번 주 출금 <span className="kpi-period">W{currentWeek}</span>
                   </div>
                   <div className="kpi-value">
                     {fmtMM(weeklyOutflow)}
-                    <span className="kpi-value-unit">ë°±ë§Œì›</span>
+                    <span className="kpi-value-unit">백만원</span>
                   </div>
                 </div>
                 <div className="kpi-context">
-                  {thisWeekPayments.filter((p) => p.type === "ì¶œê¸ˆ").length}ê±´ ê²°ì œÂ·ìžë™ì´ì²´
+                  {thisWeekPayments.filter((p) => p.type === "출금").length}건 결제·자동이체
                 </div>
               </div>
 
               <div className="kpi">
                 <div>
                   <div className="kpi-label">
-                    ì§„í–‰ í”„ë¡œì íŠ¸ <span className="kpi-period">í˜„ìž¬</span>
+                    진행 프로젝트 <span className="kpi-period">현재</span>
                   </div>
                   <div className="kpi-value">
                     {activeProjectsCount}
-                    <span className="kpi-value-unit">ê±´</span>
+                    <span className="kpi-value-unit">건</span>
                   </div>
                 </div>
-                <div className="kpi-context">ì§„í–‰ ì¤‘ + ê²€í†  ì¤‘ í•©ì‚°</div>
+                <div className="kpi-context">진행 중 + 검토 중 합산</div>
               </div>
 
               <div className="kpi">
                 <div>
                   <div className="kpi-label">
-                    ì˜¤ëŠ˜ì˜ í•  ì¼ <span className="kpi-period">ë¯¸ì™„ë£Œ</span>
+                    오늘의 할 일 <span className="kpi-period">미완료</span>
                   </div>
                   <div className="kpi-value">
                     {todayTaskCount}
-                    <span className="kpi-value-unit">ê±´</span>
+                    <span className="kpi-value-unit">건</span>
                   </div>
                 </div>
-                <div className="kpi-context">CEO í™”ë©´ ê¸°ì¤€ (ì§ì› ë‹´ë‹¹ ì œì™¸)</div>
+                <div className="kpi-context">CEO 화면 기준 (직원 담당 제외)</div>
               </div>
             </section>
 
-            {/* â”â”â” PROJECT BOARD â”â”â” */}
+            {/* ━━━ PROJECT BOARD ━━━ */}
             <div className="section-rule">
               <span className="section-rule-num">II.</span>
               <span className="section-rule-title">
-                ì§„í–‰ ì¤‘ <em>í”„ë¡œì íŠ¸</em>
+                진행 중 <em>프로젝트</em>
               </span>
               <span className="section-rule-line"></span>
               <span className="section-rule-meta">
-                {topProjects.length} OF {projects.filter((p) => p.status !== "ì™„ë£Œ").length}
+                {topProjects.length} OF {projects.filter((p) => p.status !== "완료").length}
               </span>
             </div>
 
             <section className="project-board">
               {topProjects.length === 0 ? (
                 <div style={{ gridColumn: "1 / -1", padding: "40px", textAlign: "center", color: "var(--ink-mute)", fontStyle: "italic", fontFamily: "var(--serif)" }}>
-                  ì§„í–‰ ì¤‘ì¸ í”„ë¡œì íŠ¸ê°€ ì—†ìŠµë‹ˆë‹¤
+                  진행 중인 프로젝트가 없습니다
                 </div>
               ) : (
                 topProjects.map((p) => {
@@ -1112,10 +1116,10 @@ export default function Dashboard() {
                         </span>
                       </div>
                       <div className="project-next">
-                        <b>Next.</b> {p.nextAction || p.progress || "ë‹¤ìŒ ì•¡ì…˜ì„ ì •í•´ì£¼ì„¸ìš”"}
+                        <b>Next.</b> {p.nextAction || p.progress || "다음 액션을 정해주세요"}
                       </div>
                       <div className="project-meta">
-                        <span>{p.vendor || p.category || "â€”"}</span>
+                        <span>{p.vendor || p.category || "—"}</span>
                         {dd !== null && (
                           <span className={`project-due ${dd <= 7 ? "imminent" : ""}`}>
                             {dd >= 0 ? `D-${dd}` : `D+${Math.abs(dd)}`}
@@ -1134,22 +1138,22 @@ export default function Dashboard() {
               )}
             </section>
 
-            {/* â”â”â” CFOR 12W â”â”â” */}
+            {/* ━━━ CFOR 12W ━━━ */}
             <div className="section-rule">
               <span className="section-rule-num">III.</span>
               <span className="section-rule-title">
-                12ì£¼ <em>ìºì‹œí”Œë¡œìš° ì˜ˆì¸¡</em>
+                12주 <em>캐시플로우 예측</em>
               </span>
               <span className="section-rule-line"></span>
               <span className="section-rule-meta">
-                W{currentWeek}â€“W{currentWeek + 11}
+                W{currentWeek}–W{currentWeek + 11}
               </span>
             </div>
 
             <section className="cfor-strip">
               <div className="cfor-label">
                 <small>Net Weekly</small>
-                í˜„ê¸ˆ íë¦„ ì¶”ì´
+                현금 흐름 추이
               </div>
               <div className="cfor-weeks">
                 {cforWeeks.map((w, i) => (
@@ -1163,28 +1167,28 @@ export default function Dashboard() {
               </div>
               <div className="cfor-summary">
                 <div className="cfor-summary-big">
-                  {cfor12wTotal >= 0 ? "+ " : "âˆ’ "}
+                  {cfor12wTotal >= 0 ? "+ " : "− "}
                   {fmtMM(Math.abs(cfor12wTotal * 1000000))} MM
                 </div>
                 <div className="cfor-summary-small">12W net projection</div>
               </div>
             </section>
 
-            {/* â”â”â” FOOTER â”â”â” */}
+            {/* ━━━ FOOTER ━━━ */}
             <section className="footer-grid">
               <div className="footer-block">
-                <div className="footer-title">â€” ì˜¤ëŠ˜ì˜ ê¸´ê¸‰ í•  ì¼</div>
+                <div className="footer-title">— 오늘의 긴급 할 일</div>
                 {todayQuickTasks.length === 0 ? (
                   <div style={{ color: "var(--ink-mute)", fontStyle: "italic", fontSize: 13, padding: "10px 0" }}>
-                    ðŸ”´ ê¸´ê¸‰ ìš°ì„ ìˆœìœ„ í•  ì¼ì´ ì—†ìŠµë‹ˆë‹¤.
+                    🔴 긴급 우선순위 할 일이 없습니다.
                   </div>
                 ) : (
                   todayQuickTasks.map((t) => (
                     <div className="quick-item" key={t.id}>
-                      <span className={`quick-check ${t.status === "ì™„ë£Œ" ? "done" : ""}`}>
-                        {t.status === "ì™„ë£Œ" ? "âœ“" : ""}
+                      <span className={`quick-check ${t.status === "완료" ? "done" : ""}`}>
+                        {t.status === "완료" ? "✓" : ""}
                       </span>
-                      <span className={`quick-text ${t.status === "ì™„ë£Œ" ? "done" : ""}`}>{t.title}</span>
+                      <span className={`quick-text ${t.status === "완료" ? "done" : ""}`}>{t.title}</span>
                       <span className="quick-cat">{t.category || ""}</span>
                     </div>
                   ))
@@ -1192,20 +1196,20 @@ export default function Dashboard() {
               </div>
 
               <div className="footer-block">
-                <div className="footer-title">â€” ì´ë²ˆ ì£¼ ë©”ëª¨</div>
+                <div className="footer-title">— 이번 주 메모</div>
                 <div className="insight-card">
                   <div className="insight-label">Weekly Note</div>
                   <p className="insight-text">
-                    ì´ ì˜ì—­ì—ëŠ” ë§¤ì£¼ ë³¸ì¸ì´ ì§ì ‘ ì ëŠ” <strong>ì´ë²ˆ ì£¼ ì¸ì‚¬ì´íŠ¸Â·ê´€ì°°</strong>ì´ ë“¤ì–´ê°ˆ ìžë¦¬ìž…ë‹ˆë‹¤.
-                    ì¶”í›„ ë…¸ì…˜ íŽ˜ì´ì§€ì™€ ì—°ê²°í•˜ì‹¤ ìˆ˜ ìžˆë„ë¡ ë³„ë„ ì•ˆë‚´ë“œë¦´ê²Œìš”.
+                    이 영역에는 매주 본인이 직접 적는 <strong>이번 주 인사이트·관찰</strong>이 들어갈 자리입니다.
+                    추후 노션 페이지와 연결하실 수 있도록 별도 안내드릴게요.
                   </p>
                 </div>
               </div>
             </section>
 
             <div className="colophon">
-              <div className="colophon-rule">â€” FIN â€”</div>
-              An TÃºr Solais Â· ê¹€ë¯¼ìž¬ ëŒ€í‘œ Â· ë§¤ì¼ ì•„ì¹¨ 6ì‹œ ìžë™ ê°±ì‹ 
+              <div className="colophon-rule">— FIN —</div>
+              An Túr Solais · 김민재 대표 · 매일 아침 6시 자동 갱신
             </div>
           </>
         )}
@@ -1213,4 +1217,3 @@ export default function Dashboard() {
     </>
   );
 }
-
