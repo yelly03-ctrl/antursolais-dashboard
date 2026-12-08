@@ -22,5 +22,6 @@ export default async function handler(req, res) {
     integrations: integrations(),
     rates: rates ? { USD: rates.USD, CNY: rates.CNY } : null,
     categories: AMAZON_CATEGORIES,
+    brandBlocklist: process.env.SOURCING_BRAND_BLOCKLIST || "",
   });
 }

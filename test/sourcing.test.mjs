@@ -233,3 +233,19 @@ test("규칙: 흔한 오탐을 내지 않는다", () => {
   assert.deepEqual(ids("Kids Toy Storage Bin"), ["kids"]);
   assert.deepEqual(ids("Folding Pocket Knife"), ["customs"]);
 });
+
+test("점수: 검색량을 조회하지 못한 후보(null)는 분석 완료로 치지 않는다", () => {
+  const gap = { sampled: 40, overseasShare: 0.9, domesticCount: 2 };
+  const missing = scoreCandidate({ ...item, monthlySearch: null, trendPct: null, domesticRefPrice: 70000, gap }, [], S);
+  assert.equal(missing.parts.demand, null);
+  assert.equal(missing.total, null);
+  assert.equal(missing.verdict, "미분석");
+  const zero = scoreCandidate({ ...item, monthlySearch: 0, trendPct: null, domesticRefPrice: 70000, gap }, [], S);
+  assert.equal(zero.parts.demand, 0); // 실제로 검색량이 0인 경우는 0점으로 채점
+  assert.notEqual(zero.total, null);
+});
+
+test("브랜드: 서버가 내려준 추가 목록으로도 제외된다", () => {
+  assert.ok(hasBlock(checkRules({ title: "Acme Desk Tray" }, "acme, other")));
+  assert.ok(!hasBlock(checkRules({ title: "Acme Desk Tray" }, "")));
+});

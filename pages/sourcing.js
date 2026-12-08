@@ -81,10 +81,10 @@ export default function Sourcing() {
 
   const rows = useMemo(
     () => items.map((c) => {
-      const flags = checkRules(c);
+      const flags = checkRules(c, status?.brandBlocklist || "");
       return { c, flags, r: scoreCandidate(c, flags, settings) };
     }),
-    [items, settings]
+    [items, settings, status]
   );
 
   const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.key, rows.filter((x) => t.match(x.c)).length])), [rows]);

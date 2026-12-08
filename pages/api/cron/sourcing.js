@@ -1,7 +1,7 @@
 import { collect } from "../sourcing/discover";
 import { amazonConfigured, AMAZON_CATEGORIES } from "../../../lib/sourcing/amazon";
 import { analyzeCandidates, resolveSettings, integrations } from "../../../lib/sourcing/analyze";
-import { listCandidates, findDb } from "../../../lib/sourcing/store";
+import { listCandidates, findDb, kstToday } from "../../../lib/sourcing/store";
 
 export const config = { maxDuration: 60 };
 
@@ -33,7 +33,15 @@ export default async function handler(req, res) {
     }
 
     const canAnalyze = integrations().searchVolume && integrations().shopping;
-    const pending = canAnalyze ? (await listCandidates({ status: "수집", limit: 60 })).filter((c) => !c.analyzedAt) : [];
+    // 상태가 "수집"이면 분석이 끝나지 않은 것이다. 일시적인 연동 오류로 멈춘 후보는 수집 후 7일 동안 하루 한 번 다시 시도한다.
+    const today = kstToday();
+    const weekAgo = new Date(Date.now() + 9 * 3600 * 1000 - 7 * 86400000).toISOString().slice(0, 10);
+    const pending = canAnalyze
+      ? (await listCandidates({ status: "수집", limit: 100 }))
+          .filter((c) => !c.analyzedAt || (c.analyzedAt < today && (c.collectedAt || "") >= weekAgo))
+          .sort((a, b) => (a.analyzedAt ? 1 : 0) - (b.analyzedAt ? 1 : 0))
+          .slice(0, 60)
+      : [];
     const settings = await resolveSettings();
     for (let i = 0; i < pending.length && Date.now() - started < 38000; i += 6) {
       const results = await analyzeCandidates(pending.slice(i, i + 6), settings, { deadline: started + 48000 });
